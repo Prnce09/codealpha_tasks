@@ -1,0 +1,945 @@
+{
+  "info": {
+    "name": "CodeAlpha Restaurant Management System",
+    "description": "Run all folders in order with the Restaurant Local environment against a development database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "Create inventory item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inventory",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman ingredient {{runId}}\",\n  \"unit\": \"kg\",\n  \"quantity\": 2,\n  \"minimumStock\": 0.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"runId\", Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});",
+                  "if (body.success) pm.environment.set(\"inventoryId\", body.data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List inventory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/inventory"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inventory/{{inventoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2,\n  \"minimumStock\": 0.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "View low-stock inventory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/inventory/low-stock"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "item": [
+        {
+          "name": "Create menu item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/menu",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman pizza {{runId}}\",\n  \"description\": \"Tomato and basil pizza\",\n  \"category\": \"mains\",\n  \"price\": 349,\n  \"available\": true,\n  \"ingredients\": [\n    {\n      \"inventoryItem\": \"{{inventoryId}}\",\n      \"quantity\": 0.25\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});",
+                  "if (body.success) pm.environment.set(\"menuId\", body.data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List menu items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter menu by category and availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu?category=mains&available=true"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get menu item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/{{menuId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update menu item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/menu/{{menuId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Pizza with fresh basil\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject malformed ObjectId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/not-an-id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(false);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tables",
+      "item": [
+        {
+          "name": "Create table",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableNumber\": {{tableNumber}},\n  \"capacity\": 4,\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"tableNumber\", Math.floor(Math.random() * 99000) + 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});",
+                  "if (body.success) pm.environment.set(\"tableId\", body.data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate table number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableNumber\": {{tableNumber}},\n  \"capacity\": 4,\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(false);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List tables",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update table",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capacity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "Create reservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"table\": \"{{tableId}}\",\n  \"customerName\": \"Asha Rao\",\n  \"email\": \"asha@example.com\",\n  \"phone\": \"+919876543210\",\n  \"guestCount\": 3,\n  \"reservationDate\": \"{{reservationDate}}\",\n  \"startTime\": \"18:00\",\n  \"endTime\": \"19:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const date = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);",
+                  "pm.environment.set(\"reservationDate\", date);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});",
+                  "if (body.success) pm.environment.set(\"reservationId\", body.data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject overlapping reservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"table\": \"{{tableId}}\",\n  \"customerName\": \"Asha Rao\",\n  \"email\": \"asha@example.com\",\n  \"phone\": \"+919876543210\",\n  \"guestCount\": 3,\n  \"reservationDate\": \"{{reservationDate}}\",\n  \"startTime\": \"18:30\",\n  \"endTime\": \"19:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(false);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List reservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Reject insufficient inventory",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Asha Rao\",\n  \"items\": [\n    {\n      \"menuItem\": \"{{menuId}}\",\n      \"quantity\": 100\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(false);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Asha Rao\",\n  \"items\": [\n    {\n      \"menuItem\": \"{{menuId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});",
+                  "if (body.success) pm.environment.set(\"orderId\", body.data._id);",
+                  "pm.test(\"Total calculated from menu price\", () => pm.expect(body.data.totalAmount).to.equal(698));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update status to preparing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"preparing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel order",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify cancelled order restored stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/inventory"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Stock returned to 2 kg\", () => {",
+                  "  const item = body.data.find((row) => row._id === pm.environment.get(\"inventoryId\"));",
+                  "  pm.expect(item.quantity).to.equal(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard and menu archival",
+      "item": [
+        {
+          "name": "Get dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive menu item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/{{menuId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm archived menu item is hidden",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/{{menuId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response envelope\", () => {",
+                  "  pm.expect(body.success).to.equal(false);",
+                  "  pm.expect(body.message).to.be.a(\"string\");",
+                  "  pm.expect(body).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
